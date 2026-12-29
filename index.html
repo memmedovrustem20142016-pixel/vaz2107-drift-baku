@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAZ-2107 3D Drift &amp; Tofiq Bəhramov Stadionu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0f17;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    #hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-width: 240px;
+    }
+    #hud h1 { font-size: 15px; margin-bottom: 6px; color: #38bdf8; }
+    .stat { font-size: 13px; margin: 3px 0; color: #e2e8f0; }
+    .controls {
+      margin-top: 8px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #94a3b8;
+    }
+    #teleports {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #0284c7; border-color: #38bdf8; }
+    #gate-banner {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(16, 185, 129, 0.92);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      display: none;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>VAZ-2107 Drift &amp; Bakı</h1>
+    <div class="stat">Rejim: <strong id="mode-label">Maşın</strong></div>
+    <div class="stat">Sürət: <strong id="speed-label">0 km/s</strong></div>
+    <div class="stat">Drift Xalı: <strong id="drift-label">0</strong></div>
+    <div class="stat">Mövqe: <strong id="zone-label">Şəhər</strong></div>
+    <div class="controls">
+      <b>WASD / Oxlar</b>: Sür / Hərəkət<br />
+      <b>Space</b>: Əl əyləci (Drift)<br />
+      <b>F</b>: Maşın / Piyada rejimi<br />
+      <b>C</b>: Kamera bucağı<br />
+      <b>R</b>: Sıfırla
+    </div>
+  </div>
+
+  <div id="teleports">
+    <button id="btn-city">Şəhər</button>
+    <button id="btn-stadium">Stadion (GİRİŞ)</button>
+    <button id="btn-boulevard">Bulvar</button>
+  </div>
+
+  <div id="gate-banner">GİRİŞ — Tofiq Bəhramov Stadionuna daxil oldunuz!</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    // --- Səhnə, Kamera və Renderer ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.0022);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 900);
+    const renderer
